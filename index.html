@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Parla">
+  <meta name="theme-color" content="#009246">
+  <title>Parla</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='36' fill='%23009246'/><text x='90' y='118' text-anchor='middle' font-size='84' font-family='Georgia,serif' font-weight='bold' fill='white'>P</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen" class="screen" style="display:none">
+    <div class="setup-content">
+      <div class="setup-logo">
+        <span class="flag-green">P</span><span class="flag-white">a</span><span class="flag-red">r</span><span class="flag-green">l</span><span class="flag-white">a</span>
+      </div>
+      <p class="setup-subtitle">Your Italian Travel Companion</p>
+      <div class="setup-section">
+        <p class="setup-label">I am traveling as:</p>
+        <div class="gender-buttons">
+          <button class="gender-btn" data-gender="male" id="btn-male">
+            <span class="gender-icon">&#x1F468;</span>
+            <span>Male</span>
+          </button>
+          <button class="gender-btn" data-gender="female" id="btn-female">
+            <span class="gender-icon">&#x1F469;</span>
+            <span>Female</span>
+          </button>
+        </div>
+      </div>
+      <div class="setup-section" id="download-section" style="display:none">
+        <button class="download-btn" id="btn-download">
+          Download Italian Language Pack<br><small>for offline use (~300MB)</small>
+        </button>
+        <div class="progress-container" id="progress-container" style="display:none">
+          <div class="progress-bar" id="progress-bar"></div>
+          <span class="progress-text" id="progress-text">0%</span>
+        </div>
+        <p class="download-done" id="download-done" style="display:none">Italiano ready &mdash; fully offline</p>
+      </div>
+      <button class="setup-complete-btn" id="btn-setup-complete" style="display:none">Get Started</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" style="display:none">
+    <!-- Offline indicator -->
+    <div class="offline-bar" id="offline-bar" style="display:none">Offline Mode</div>
+
+    <!-- Tab content area -->
+    <div class="tab-content" id="tab-content">
+
+      <!-- TAB 1: PHRASEBOOK -->
+      <div class="tab-pane active" id="pane-phrasebook">
+        <div class="search-bar">
+          <input type="text" id="phrase-search" placeholder="Search phrases in English...">
+        </div>
+        <div class="category-grid" id="category-grid"></div>
+        <div class="phrase-list" id="phrase-list" style="display:none">
+          <button class="back-btn" id="back-to-categories">&larr; Categories</button>
+          <h2 class="category-title" id="category-title"></h2>
+          <div class="cards-container" id="cards-container"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: LIVE TRANSLATE -->
+      <div class="tab-pane" id="pane-translate">
+        <h2 class="tab-heading">Live Translate</h2>
+        <div class="online-status" id="online-status">
+          <span class="status-dot online"></span>
+          <span>Online &mdash; Full Translation</span>
+        </div>
+        <div class="translate-area">
+          <div class="mic-btn-wrap">
+            <button class="mic-btn" id="mic-btn">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+            <div class="waveform" id="waveform" style="display:none">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <p class="mic-hint" id="mic-hint">Tap to speak in English</p>
+          <div class="translate-input-wrap">
+            <input type="text" id="translate-text-input" placeholder="Or type in English here..." class="translate-text-input">
+            <button class="action-btn" id="translate-text-btn">Translate</button>
+          </div>
+          <div class="translate-result" id="translate-result" style="display:none">
+            <p class="translate-english" id="translate-english"></p>
+            <p class="translate-italian" id="translate-italian"></p>
+            <p class="translate-pronunciation" id="translate-pronunciation"></p>
+            <div class="translate-actions">
+              <button class="action-btn" id="translate-play">&#9654; Play</button>
+              <button class="action-btn" id="translate-again">Say Again</button>
+              <button class="action-btn" id="translate-fav">&#9734; Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: TRAINING -->
+      <div class="tab-pane" id="pane-training">
+        <h2 class="tab-heading">Practice Italian</h2>
+        <div class="training-controls-top">
+          <select id="training-category">
+            <option value="all">All Categories</option>
+          </select>
+          <label class="toggle-label"><input type="checkbox" id="training-shuffle"> Shuffle</label>
+          <label class="toggle-label"><input type="checkbox" id="training-show-pron" checked> Show Pronunciation</label>
+        </div>
+        <div class="training-progress" id="training-progress">0 of 0</div>
+        <div class="training-card" id="training-card">
+          <p class="training-prompt">How do you say:</p>
+          <p class="training-english" id="training-english"></p>
+          <div class="training-reveal-area" id="training-reveal-area" style="display:none">
+            <p class="training-italian" id="training-italian"></p>
+            <p class="training-pron" id="training-pron"></p>
+          </div>
+          <div class="training-actions">
+            <button class="action-btn" id="training-reveal">Reveal</button>
+            <button class="action-btn" id="training-play" style="display:none">&#9654; Listen</button>
+            <button class="action-btn accent" id="training-practice" style="display:none">&#127908; Practice</button>
+          </div>
+          <div class="training-result" id="training-result" style="display:none">
+            <p class="training-heard-label">You said:</p>
+            <p class="training-heard" id="training-heard"></p>
+            <div class="training-score" id="training-score"></div>
+          </div>
+          <button class="action-btn wide" id="training-next">Next Phrase &rarr;</button>
+        </div>
+        <div class="training-summary" id="training-summary" style="display:none">
+          <h3>Session Complete!</h3>
+          <p id="training-summary-text"></p>
+          <button class="action-btn wide" id="training-restart">Practice Again</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: FAVORITES -->
+      <div class="tab-pane" id="pane-favorites">
+        <h2 class="tab-heading">Favorites</h2>
+        <div class="favorites-container" id="favorites-container">
+          <div class="empty-state" id="fav-empty">
+            <p>&#9734;</p>
+            <p>Star phrases in the Phrasebook to save them here</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: SETTINGS -->
+      <div class="tab-pane" id="pane-settings">
+        <h2 class="tab-heading">Settings</h2>
+        <div class="settings-list">
+          <div class="settings-item">
+            <span>Voice Preference</span>
+            <div class="settings-toggle" id="voice-toggle">
+              <button class="voice-opt" data-voice="male">Matthew (Male)</button>
+              <button class="voice-opt active" data-voice="female">Bella (Female)</button>
+            </div>
+          </div>
+          <div class="settings-item">
+            <span>Text Size</span>
+            <div class="settings-toggle" id="text-size-toggle">
+              <button class="size-opt active" data-size="normal">Normal</button>
+              <button class="size-opt" data-size="large">Large</button>
+              <button class="size-opt" data-size="xlarge">Extra Large</button>
+            </div>
+          </div>
+          <div class="settings-item">
+            <span>Audio Volume</span>
+            <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1">
+          </div>
+          <div class="settings-item">
+            <button class="settings-btn" id="btn-rerun-setup">Re-run First-Time Setup</button>
+          </div>
+          <div class="settings-item">
+            <button class="settings-btn" id="btn-redownload">Download / Update Language Pack</button>
+          </div>
+          <div class="settings-item">
+            <button class="settings-btn danger" id="btn-clear-favs">Clear All Favorites</button>
+          </div>
+          <div class="settings-item about">
+            <p class="about-title">About Parla</p>
+            <p class="about-text">Version 1.0.0<br>Offline Italian travel phrase translator</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANIC BUTTONS -->
+    <div class="panic-bar" id="panic-bar">
+      <button class="panic-btn" id="panic-understand">
+        <span class="panic-text">Non capisco</span>
+        <span class="panic-sub">I don't understand</span>
+      </button>
+      <button class="panic-btn" id="panic-write">
+        <span class="panic-text">Può scrivere?</span>
+        <span class="panic-sub">Please write it down</span>
+      </button>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-btn active" data-tab="phrasebook">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        <span>Phrases</span>
+      </button>
+      <button class="nav-btn" data-tab="translate">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        <span>Translate</span>
+      </button>
+      <button class="nav-btn" data-tab="training">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
+        <span>Training</span>
+      </button>
+      <button class="nav-btn" data-tab="favorites">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Favorites</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- FULLSCREEN OVERLAY (Show to Speaker) -->
+  <div class="fullscreen-overlay" id="fullscreen-overlay" style="display:none">
+    <p class="fullscreen-italian" id="fullscreen-italian"></p>
+    <p class="fullscreen-pron" id="fullscreen-pron"></p>
+    <button class="fullscreen-play" id="fullscreen-play">&#9654; Play Audio</button>
+    <p class="fullscreen-hint">Tap anywhere to close</p>
+  </div>
+
+  <!-- PANIC FULLSCREEN -->
+  <div class="panic-fullscreen" id="panic-fullscreen" style="display:none">
+    <p class="panic-fullscreen-text" id="panic-fullscreen-text"></p>
+    <p class="panic-fullscreen-pron" id="panic-fullscreen-pron"></p>
+    <button class="fullscreen-play" id="panic-fullscreen-play">&#9654; Play Again</button>
+    <p class="fullscreen-hint">Tap anywhere to close</p>
+  </div>
+
+  <script src="phrases.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
